@@ -77,8 +77,25 @@ var _stand_shape: RectangleShape2D
 var _crouch_shape: RectangleShape2D
 var _figure: Node2D
 var _arm: Node2D
-var _gun: Polygon2D
-var _gun_tip: Polygon2D
+var _sprite: AnimatedSprite2D
+var _gun_sprite: Sprite2D
+var _flash: Sprite2D
+var _current_anim: StringName = &""
+var _shoot_s: float = 0.0
+var _hurt_s: float = 0.0
+var _shift_anim_s: float = 0.0
+var _down_s: float = 0.0
+var _flash_s: float = 0.0
+
+const HERO_FRAMES: String = "res://assets/sprites/hero/hero_frames.tres"
+const GUN_TEXTURES: Array[String] = [
+	"res://assets/sprites/hero/gun_vengeance.png",
+	"res://assets/sprites/hero/gun_truth.png",
+	"res://assets/sprites/hero/gun_freedom.png",
+]
+const MUZZLE_TEXTURE: String = "res://assets/sprites/hero/muzzle.png"
+## Muzzle-flash anchor per form, in arm space (grip at origin).
+const GUN_TIP_X: Array[float] = [25.0, 39.0, 26.0]
 
 
 func _ready() -> void:
@@ -135,6 +152,7 @@ func perform_shift() -> void:
 		chain = 0
 	form = LaForma.next_form(form)
 	_update_gun_shape()
+	_shift_anim_s = 0.3
 	beats_changed.emit()
 	form_changed.emit(form)
 	shifted.emit(form)
@@ -170,6 +188,12 @@ func take_damage(damage_value: int, _from_pos: Vector2) -> bool:
 		return false
 	hp -= damage_value
 	_invuln_s = POST_HIT_INVULN_S
+	if hp > 0:
+		_hurt_s = 0.18
+	else:
+		# Set before died emits: the level respawns synchronously,
+		# and the death frames play out over the respawn point.
+		_down_s = 0.6
 	hp_changed.emit()
 	if hp <= 0:
 		died.emit()
@@ -183,6 +207,9 @@ func respawn(at: Vector2) -> void:
 	hp = MAX_HP
 	_dodge_s = 0.0
 	_burst_s = 0.0
+	_down_s = 0.0
+	_hurt_s = 0.0
+	_shift_anim_s = 0.0
 	_invuln_s = RESPAWN_INVULN_S
 	hp_changed.emit()
 
@@ -227,6 +254,14 @@ func _tick(delta: float) -> void:
 	_invuln_s = maxf(0.0, _invuln_s - delta)
 	_burst_s = maxf(0.0, _burst_s - delta)
 	_fire_cooldown_s = maxf(0.0, _fire_cooldown_s - delta)
+	_shoot_s = maxf(0.0, _shoot_s - delta)
+	_hurt_s = maxf(0.0, _hurt_s - delta)
+	_shift_anim_s = maxf(0.0, _shift_anim_s - delta)
+	_down_s = maxf(0.0, _down_s - delta)
+	if _flash_s > 0.0:
+		_flash_s = maxf(0.0, _flash_s - delta)
+		if _flash_s == 0.0 and _flash != null:
+			_flash.visible = false
 	if _dodge_s > 0.0:
 		_dodge_s = maxf(0.0, _dodge_s - delta)
 
@@ -312,6 +347,11 @@ func _fire_freedom() -> void:
 
 
 func _spawn_bolt(dir: Vector2, speed_px_s: float, damage_value: int, pierce: bool) -> void:
+	_shoot_s = 0.09
+	_flash_s = 0.045
+	if _flash != null:
+		_flash.modulate = LaForma.color_of(form)
+		_flash.visible = true
 	var bolt: ScrollerBolt = ScrollerBolt.new()
 	get_parent().add_child(bolt)
 	bolt.fire(_muzzle_position(), dir, speed_px_s, damage_value, true, form, LaForma.color_of(form), pierce, self)
@@ -329,12 +369,10 @@ func _apply_crouch_shape() -> void:
 
 
 func _update_gun_shape() -> void:
-	var length: float = float(GUN_LENGTHS[form])
-	_gun.polygon = PackedVector2Array([
-		Vector2(0.0, -3.0), Vector2(length, -1.5), Vector2(length, 1.5), Vector2(0.0, 3.0),
-	])
-	_gun_tip.position = Vector2(length + 2.0, 0.0)
-	_gun_tip.color = LaForma.color_of(form)
+	if _gun_sprite == null:
+		return
+	_gun_sprite.texture = load(GUN_TEXTURES[form]) as Texture2D
+	_flash.position = Vector2(GUN_TIP_X[form], 0.0)
 
 
 func _update_figure() -> void:
@@ -346,43 +384,67 @@ func _update_figure() -> void:
 		_figure.modulate.a = 0.6 + 0.4 * sin(_age_s * 30.0)
 	else:
 		_figure.modulate.a = 1.0
+	_select_animation()
+
+
+## Animation state machine over the Stage-1 sprite set
+## (docs/art/STYLE.md). Priority: death > shift > hurt > dodge >
+## crouch > air > run > shoot/aim > idle. The jump animation is
+## frame-picked by vertical velocity (rise / apex / fall).
+func _select_animation() -> void:
+	if _down_s > 0.0:
+		_play(&"death")
+	elif _shift_anim_s > 0.0:
+		_play(&"shift")
+	elif _hurt_s > 0.0:
+		_play(&"hurt")
+	elif _dodge_s > 0.0:
+		_play(&"dodge")
+	elif _crouching:
+		_play(&"crouch")
+	elif not is_on_floor():
+		_play(&"jump")
+		_sprite.pause()
+		_sprite.frame = 0 if velocity.y < -160.0 else (2 if velocity.y > 160.0 else 1)
+	elif absf(velocity.x) > 10.0:
+		_play(&"run")
+	elif _aim.y < 0.0:
+		_play(&"shoot_up" if _shoot_s > 0.0 else &"aim_up")
+	elif _shoot_s > 0.0:
+		_play(&"shoot")
+	else:
+		_play(&"idle")
+
+
+func _play(anim: StringName) -> void:
+	if _current_anim != anim:
+		_current_anim = anim
+		_sprite.play(anim)
 
 
 func _build_figure() -> void:
 	_figure = Node2D.new()
 	add_child(_figure)
-	var legs: Polygon2D = Polygon2D.new()
-	legs.polygon = DrawUtil.rect_points(18.0, 16.0)
-	legs.position = Vector2(0.0, 16.0)
-	legs.color = Color(0.16, 0.14, 0.2)
-	_figure.add_child(legs)
-	var coat: Polygon2D = Polygon2D.new()
-	coat.polygon = DrawUtil.rect_points(22.0, 25.0)
-	coat.position = Vector2(0.0, -2.0)
-	coat.color = Color(0.1, 0.45, 0.5)
-	_figure.add_child(coat)
-	var scarf: Polygon2D = Polygon2D.new()
-	scarf.polygon = DrawUtil.rect_points(16.0, 5.0)
-	scarf.position = Vector2(0.0, -13.0)
-	scarf.color = Color(0.95, 0.65, 0.2)
-	_figure.add_child(scarf)
-	var head: Polygon2D = Polygon2D.new()
-	head.polygon = DrawUtil.circle_points(7.5)
-	head.position = Vector2(0.0, -21.0)
-	head.color = Color(0.88, 0.68, 0.53)
-	_figure.add_child(head)
-	var hair: Polygon2D = Polygon2D.new()
-	hair.polygon = PackedVector2Array([
-		Vector2(-8.0, -24.0), Vector2(8.0, -24.0), Vector2(7.0, -29.0), Vector2(-7.0, -29.0),
-	])
-	hair.color = Color(0.2, 0.12, 0.1)
-	_figure.add_child(hair)
+	_sprite = AnimatedSprite2D.new()
+	_sprite.sprite_frames = load(HERO_FRAMES) as SpriteFrames
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# Canvas contract (STYLE.md): the 64x64 frame's ground line
+	# (canvas y=58) lands on the collision box's feet (+24).
+	_sprite.position = Vector2(0.0, -2.0)
+	_sprite.animation = &"idle"
+	_figure.add_child(_sprite)
 	_arm = Node2D.new()
 	_arm.position = Vector2(2.0, -8.0)
 	_figure.add_child(_arm)
-	_gun = Polygon2D.new()
-	_gun.color = Color(0.14, 0.13, 0.16)
-	_arm.add_child(_gun)
-	_gun_tip = Polygon2D.new()
-	_gun_tip.polygon = DrawUtil.rect_points(5.0, 4.0)
-	_arm.add_child(_gun_tip)
+	_gun_sprite = Sprite2D.new()
+	_gun_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_gun_sprite.centered = false
+	# Gun canvas grip sits at (4, 10); this offset puts the grip
+	# exactly on the arm origin so rotation aims the barrel.
+	_gun_sprite.position = Vector2(-4.0, -10.0)
+	_arm.add_child(_gun_sprite)
+	_flash = Sprite2D.new()
+	_flash.texture = load(MUZZLE_TEXTURE) as Texture2D
+	_flash.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_flash.visible = false
+	_arm.add_child(_flash)
