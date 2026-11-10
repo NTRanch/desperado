@@ -79,6 +79,69 @@ Shift — the same remix plan, now theme-native.
 - The player's skill is choosing the desire that fits the
   moment while keeping the kata flowing.
 
+## Wild Arms inheritance — one ARM, shifting (Owner-ruled, D-1163)
+
+Reference: Wild Arms 3 (Media Vision, 2002) — the ARM /
+Medium / Force system, adapted, not copied. Wild Arms spreads
+identity across a party: each Drifter owns one ARM for the
+whole game — never replaced, only upgraded — and borrows an
+elemental alignment from equippable Guardian mediums.
+Desperado inverts both halves. One heir, one ARM; the
+alignment is not borrowed from a stone, it is the smith's
+desire made metal. A party's worth of ARMs lives inside a
+single weapon:
+
+- **The forms are the party.** Vengeance is the Gatling
+  gunner, Truth the sniper, Freedom the fast gun — three
+  distinct ARM identities (the WA3 seats: Virginia's twin
+  guns, Clive's rifle, Jet's machine gun), reached by SHIFT
+  instead of by switching characters.
+- **Each form carries an element** (the medium half,
+  internalized). Vengeance — **fire** (Moor Gault's seat:
+  attack, criticals). Truth — **water** (Schturdark's seat:
+  its Arcana literally include Analyze; Truth exposes weak
+  points and the one Deseo cache). Freedom — **wind**
+  (Fengalon's seat: speed, initiative, position). The carry
+  state is unaligned — the ARM at rest. Enemies and duelists
+  lean to an element per pass; striking with the opposing
+  element bites, striking with the same element blunts
+  (WA2's opposition rule is the reference point). SHIFT
+  choice gains a tactical read on top of the kata: shift
+  *against* what faces you. The boss's three phases each
+  answer one morph — now also one element.
+- **Each form keeps its own attribute package** (the ARM
+  half), WA3's five ARM stats in run-and-gun terms:
+  **SHT** per-shot power, **HIT** spread/accuracy per
+  pellet, **BLT** magazine before reload, **WGT** shift
+  weight (chain-window length / Beat efficiency through
+  the form — WA's Gatling rule: the lighter the ARM, the
+  cheaper the chain), **CRT** critical chance (a critical
+  lands the full attack, every pellet). Forms start with
+  deliberate flaws, as WA3's ARMs do: Vengeance heavy and
+  wild, Truth precise and starved for bullets, Freedom
+  light and modest.
+- **The workshop is the ARMsmith.** Between passes the heir
+  works at the family bench: a fixed, capped budget of
+  upgrades (WA3's cap is 15 per ARM; here 15 across the
+  whole gun, earned from duels and the hidden Deseo caches)
+  distributed per form across the five attributes, cost
+  escalating per step. **Initialize** wipes the build back
+  to stock at the bench, no refund — respec is a decision,
+  not a dial. This is a bench, not an economy: no currency,
+  no grind, no drops; the cut list's "no crafting, no
+  inventory economy, no skill tree" stands.
+- **Beats are Force.** WA's Force gauge fills through
+  fighting and gates its abilities at thresholds; Beats are
+  earned by last-instant play and spent on the Shift, and
+  Vengeance's high-chain ramp is the Gatling analogue —
+  the whole magazine, chained.
+
+Not taken: party play, turn-based battles, mediums as
+equippable items, summons, spell lists. The inversion is
+the identity: Wild Arms gives every character one ARM and
+a borrowed element; Desperado gives one character every
+ARM, and the elements are his own desires.
+
 ## Cut list (explicit)
 
 No open world, no party, no crafting, no inventory economy, no
