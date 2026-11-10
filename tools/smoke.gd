@@ -17,6 +17,7 @@ extends SceneTree
 ## assertion and quits 0/1.
 
 const LEVEL_SCENE: String = "res://scenes/scroller/level.tscn"
+const MIDNIGHT_SCENE: String = "res://scenes/scroller/level_midnight.tscn"
 const INPUT_SETUP_SCRIPT: String = "res://scripts/input_setup.gd"
 const MAX_FRAMES: int = 12000
 
@@ -315,5 +316,82 @@ func _run() -> void:
 	_check(_level.hud.is_clear_shown(), "clear screen shows the time")
 
 	_release_all()
+	await _run_midnight()
 	print("SMOKE RESULT: %d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+## The Midnight pass, end to end on its own scene: pass
+## selection and palette grade, the remixed street (denser
+## patrol), the Truth-rule cache on its shifted rooftop, the
+## SHIFT economy invariants (Beat cap, one-Beat Shift cost,
+## no-Beat no-Shift), and the hardened framing-agent duel
+## clearing into MIDNIGHT SHIFT CLEAR.
+func _run_midnight() -> void:
+	root.remove_child(_level)
+	_level.free()
+	await _frames(5)
+	var packed: PackedScene = load(MIDNIGHT_SCENE)
+	if packed == null:
+		_check(false, "midnight scene loads")
+		return
+	_level = packed.instantiate() as ScrollerLevel
+	root.add_child(_level)
+	await _frames(5)
+	_player = _level.player
+	_check(_player != null, "midnight level boots with a player")
+	_check(_level.is_midnight(), "midnight pass is selected")
+	_check(_level.grade_sky_top() == ScrollerBackdrop.NIGHT_SKY_TOP, "midnight palette grade is applied")
+	_check(_level.enemies.size() == 8, "midnight street posts 8 enemies (saw %d)" % _level.enemies.size())
+	var riflemen: int = 0
+	var rushers: int = 0
+	for enemy: ScrollerEnemy in _level.enemies:
+		if enemy is ScrollerRifleman:
+			riflemen += 1
+		elif enemy is ScrollerRusher:
+			rushers += 1
+	_check(riflemen == 4 and rushers == 4, "midnight patrol re-draws 4 riflemen + 4 rushers")
+
+	# The cache, hidden on the shifted rooftop until Truth passes.
+	_check(_level.cache != null and not _level.cache.is_revealed, "midnight cache starts hidden")
+	_check(_level.cache.global_position.distance_to(ScrollerLevel.CACHE_POS_MIDNIGHT) < 1.0, "midnight cache sits on the shifted rooftop")
+	var beats_before_cache: int = _player.beats
+	var bolt: ScrollerBolt = ScrollerBolt.new()
+	_level.add_child(bolt)
+	bolt.fire(_level.cache.global_position + Vector2(-60.0, 0.0), Vector2.RIGHT,
+		ScrollerPlayer.TRUTH_BOLT_SPEED_PX_S, 0, true, LaForma.Form.TRUTH,
+		LaForma.color_of(LaForma.Form.TRUTH), true, _player)
+	var revealed: bool = await _wait_until(func() -> bool: return _level.cache.is_revealed, 60)
+	_check(revealed, "a Truth bolt reveals the midnight cache")
+	_check(_level.caches_found == 1 and _player.beats == beats_before_cache + ScrollerLevel.CACHE_BEATS,
+		"midnight cache pays +%d Beats" % ScrollerLevel.CACHE_BEATS)
+
+	# SHIFT economy invariants.
+	_player.add_beats(99)
+	_check(_player.beats == ScrollerPlayer.MAX_BEATS, "Beat bank caps at %d" % ScrollerPlayer.MAX_BEATS)
+	var form_before: int = _player.form
+	_player.perform_shift()
+	_check(_player.beats == ScrollerPlayer.MAX_BEATS - 1 and _player.form == LaForma.next_form(form_before),
+		"Shift spends exactly one Beat")
+	_player.beats = 0
+	var form_held: int = _player.form
+	_player.perform_shift()
+	_check(_player.beats == 0 and _player.form == form_held, "Shift with no Beat does nothing")
+
+	# The duel: the framing-agent system, Midnight-hardened.
+	_level.start_duel()
+	await _frames(5)
+	_check(_level.boss != null and is_instance_valid(_level.boss), "midnight framing agent spawns")
+	_check(_level.gates_locked, "midnight duel locks the gates")
+	_check(_level.boss.max_hp == ScrollerLevel.MIDNIGHT_BOSS_HP,
+		"midnight agent is hardened (hp %d)" % _level.boss.max_hp)
+	var guard: int = 0
+	while is_instance_valid(_level.boss) and _level.boss.hp > 0 and guard < 40:
+		_level.boss.take_bolt_hit(10, LaForma.Form.VENGEANCE, _level.boss.global_position)
+		guard += 1
+		await _frames(2)
+	var cleared_ok: bool = await _wait_until(func() -> bool: return _level.cleared, 120)
+	_check(cleared_ok, "midnight boss defeat clears the shift")
+	_check(not _level.gates_locked, "midnight gates open after the duel")
+	_check(_level.hud.clear_text().begins_with("MIDNIGHT SHIFT CLEAR"), "clear screen shows MIDNIGHT SHIFT CLEAR")
+	_release_all()

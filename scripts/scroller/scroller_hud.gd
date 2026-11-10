@@ -56,7 +56,7 @@ func _ready() -> void:
 
 ## Formats a run time as m:ss.t for the timer and clear screen.
 static func format_time(t: float) -> String:
-	var minutes: int = int(t) / 60
+	var minutes: int = int(t / 60.0)
 	var seconds: float = t - float(minutes * 60)
 	return "%d:%04.1f" % [minutes, seconds]
 
@@ -116,11 +116,17 @@ func hide_boss() -> void:
 	_boss_box.visible = false
 
 
-## Shows the clear message with the final time.
-func show_clear(time_s: float) -> void:
+## Shows the clear message with the final time. The title is the
+## pass's clear line (DUSK SHIFT CLEAR, MIDNIGHT SHIFT CLEAR).
+func show_clear(time_s: float, title: String = "DUSK SHIFT CLEAR") -> void:
 	_clear_shown = true
-	_message_label.text = "DUSK SHIFT CLEAR\nTIME  " + format_time(time_s)
+	_message_label.text = title + "\nTIME  " + format_time(time_s)
 	_message_label.visible = true
+
+
+## The full clear-screen text, or "" before the clear (smoke gate).
+func clear_text() -> String:
+	return _message_label.text if _clear_shown else ""
 
 
 ## True once the clear message is on screen (smoke gate reads it).

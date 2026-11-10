@@ -62,3 +62,36 @@ the scroller level, and the input map grew the scroller verbs
 (jump, crouch, shoot; dodge re-keyed so Space is jump — see
 scripts/input_setup.gd). The headless gate for this slice is
 tools/smoke.gd.
+
+## Midnight pass (added 2026-11-09, branch pax/midnight-20261109)
+
+The second Shift, built on the slice's architecture: the same
+ScrollerLevel skeleton instantiated by a second scene
+(scenes/scroller/level_midnight.tscn, pass_id = Midnight).
+
+- **Layout remix per the town-shift law**: the upper line
+  re-deals (110 px steps preserved), street crates move, the
+  stalls draw offset, the water tower's sightline rotates to
+  the east roofs, and patrol routes re-draw denser — 4 riflemen
+  + 4 rushers, one rifleman posted on the shifted rooftop line.
+- **Palette grade**: the design's per-pass palette shift as a
+  programmatic grade in code — night sky values, a moon and a
+  deterministic star field in place of the sun, and moonlit
+  geometry colours. Placeholder grade only; the art programme
+  owns any real art verdict.
+- **One Deseo cache** under the same Truth rule, on the
+  Midnight rooftop (behind its own cover crate), paying +3
+  Beats like the Dusk cache.
+- **The duel — DESIGN GAP, recorded**: DESIGN.md lists the duel
+  ladder (Combine enforcer, false witness, framing agent) but
+  specifies no distinct Midnight duel encounter or parameters.
+  The Midnight gate duel therefore reuses the framing-agent
+  duel system unchanged, with one parameter change — a hardened
+  agent at 75 HP (Dusk: 60) via FramingAgent.hp_override. No new
+  mechanics were invented. If the Owner rules a distinct
+  Midnight duel (e.g. the false witness), it replaces this
+  variant; the substitution is this note.
+- **Clear state** follows the Dusk pattern: MIDNIGHT SHIFT
+  CLEAR. Pass chaining (Dusk clear flowing into Midnight) is
+  not in the slice architecture and is not built here; the
+  Midnight scene is entered directly.

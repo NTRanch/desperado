@@ -34,6 +34,9 @@ const COAT_HOT_COLOR: Color = Color(0.85, 0.25, 0.3)
 enum State { IDLE, FIRING, CHARGE_TELEGRAPH, CHARGE }
 enum Pattern { VOLLEY, SPREAD, CHARGE }
 
+## HP override set by the level before add_child (pass variants,
+## e.g. Midnight's hardened agent). 0 means the base AGENT_HP.
+var hp_override: int = 0
 ## True during the charge dash; read by the player's dodge scan.
 var charging: bool = false
 ## Set by the player's dodge scan once the charge has paid a Beat.
@@ -58,8 +61,8 @@ var _muzzle: Marker2D
 func _ready() -> void:
 	super._ready()
 	add_to_group("framing_agent")
-	max_hp = AGENT_HP
-	hp = AGENT_HP
+	max_hp = hp_override if hp_override > 0 else AGENT_HP
+	hp = max_hp
 	pop_color = Color(0.6, 0.35, 0.95)
 	setup_body(BODY_W, BODY_H)
 	_build_figure()

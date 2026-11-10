@@ -1,14 +1,23 @@
 class_name ScrollerLevel
 extends Node2D
-## San Aurelia, Dusk pass, as a side-scroller: one block, four
-## screens wide, ground line plus an awning/rooftop upper line,
-## a hidden Deseo cache, and the framing-agent duel behind gates
-## at the street's end. Everything is built from code; all art is
-## placeholder shapes (DESIGN-ADDENDUM-20261109.md).
+## San Aurelia as a side-scroller, one block in two of its three
+## Shifts: the Dusk pass (level.tscn) and the Midnight pass
+## (level_midnight.tscn) share this one skeleton — DESIGN.md's
+## town-shift law: gates, stalls, the water tower's sightline,
+## patrol routes, and the palette all re-draw per pass, and each
+## pass hides one Deseo cache behind the Truth rule and ends in
+## the framing-agent gate duel. Everything is built from code;
+## all art is placeholder shapes (DESIGN-ADDENDUM-20261109.md).
 ## Contract: the level owns the player, the enemies, the duel
 ## state, the camera, and the shift-snap juice wiring. Gameplay
 ## numbers live in the combatants' own scripts; this file owns
 ## only layout and presentation constants.
+
+## The block's Shifts (DESIGN.md). Dawn is not built yet.
+enum Pass { DUSK, MIDNIGHT }
+
+## Which Shift this instance runs; the scenes set it.
+@export var pass_id: int = Pass.DUSK
 
 const LEVEL_WIDTH_PX: float = 4800.0
 const GROUND_TOP_PX: float = 560.0
@@ -36,16 +45,55 @@ const PLATFORMS: Array = [
 	[700.0, 450.0, 450.0], [1500.0, 450.0, 400.0], [1650.0, 340.0, 500.0],
 	[2400.0, 450.0, 350.0], [3100.0, 450.0, 400.0], [3350.0, 340.0, 450.0],
 ]
+## Midnight layout remix: same skeleton, shifted states — the
+## upper line re-deals (steps stay 110 px, the jump's measure).
+const PLATFORMS_MIDNIGHT: Array = [
+	[650.0, 450.0, 380.0], [1250.0, 340.0, 460.0], [2050.0, 450.0, 420.0],
+	[2600.0, 340.0, 520.0], [3200.0, 450.0, 380.0], [3700.0, 340.0, 420.0],
+]
+## Street crates per pass: [x, surface_top] pairs on the ground,
+## plus each pass's cache cover crate up on its rooftop.
+const CRATES_DUSK: Array = [[1450.0, 560.0], [2560.0, 560.0], [3980.0, 560.0]]
+const CRATES_MIDNIGHT: Array = [[1050.0, 560.0], [2150.0, 560.0], [3550.0, 560.0]]
+const CACHE_POS_DUSK: Vector2 = Vector2(3620.0, 324.0)
+const CACHE_COVER_DUSK: Vector2 = Vector2(3540.0, 296.0)
+const CACHE_POS_MIDNIGHT: Vector2 = Vector2(2920.0, 324.0)
+const CACHE_COVER_MIDNIGHT: Vector2 = Vector2(2820.0, 296.0)
+## Street patrols per pass: [kind, x, surface_top], kind 0 is a
+## rifleman and 1 a rusher. Midnight re-draws the routes and
+## posts a denser night watch (4 riflemen, 4 rushers).
+const STREET_DUSK: Array = [
+	[0, 1050.0, 560.0], [1, 1450.0, 560.0], [0, 1750.0, 450.0],
+	[1, 2300.0, 560.0], [0, 2900.0, 560.0], [1, 3400.0, 560.0],
+]
+const STREET_MIDNIGHT: Array = [
+	[0, 900.0, 560.0], [1, 1300.0, 560.0], [0, 1500.0, 340.0],
+	[1, 1950.0, 560.0], [0, 2350.0, 560.0], [1, 2750.0, 560.0],
+	[0, 3300.0, 560.0], [1, 3650.0, 560.0],
+]
+## Midnight duel parameters. DESIGN.md names no distinct
+## Midnight duel encounter, so the framing-agent duel system is
+## reused with a hardened agent (design-gap note in the lane
+## report and DESIGN-ADDENDUM-20261109.md).
+const MIDNIGHT_BOSS_HP: int = 75
 const GROUND_COLOR: Color = Color(0.32, 0.2, 0.16)
 const GROUND_EDGE_COLOR: Color = Color(0.85, 0.55, 0.3)
 const PLATFORM_COLOR: Color = Color(0.36, 0.22, 0.18)
 const PLATFORM_EDGE_COLOR: Color = Color(0.7, 0.45, 0.26)
 const CRATE_COLOR: Color = Color(0.45, 0.3, 0.18)
 const GATE_COLOR: Color = Color(0.2, 0.18, 0.24)
+## Midnight grade for the built geometry (the backdrop carries
+## its own night palette): cooler, darker, moonlit edges.
+const NIGHT_GROUND_COLOR: Color = Color(0.1, 0.11, 0.18)
+const NIGHT_GROUND_EDGE_COLOR: Color = Color(0.45, 0.55, 0.8)
+const NIGHT_PLATFORM_COLOR: Color = Color(0.12, 0.13, 0.21)
+const NIGHT_PLATFORM_EDGE_COLOR: Color = Color(0.38, 0.47, 0.72)
+const NIGHT_CRATE_COLOR: Color = Color(0.16, 0.15, 0.22)
 
 var player: ScrollerPlayer
 var boss: FramingAgent = null
 var hud: ScrollerHud
+var cache: DeseoCache = null
 var enemies: Array[ScrollerEnemy] = []
 var duel_started: bool = false
 var cleared: bool = false
@@ -90,12 +138,30 @@ func _ready() -> void:
 
 ## Locks the arena gates and spawns the framing agent. Called by
 ## the street trigger; idempotent, and the smoke gate calls it too.
+## True when this instance runs the Midnight Shift.
+func is_midnight() -> bool:
+	return pass_id == Pass.MIDNIGHT
+
+
+## The pass's clear line, following the Dusk pattern.
+func clear_title() -> String:
+	return "MIDNIGHT SHIFT CLEAR" if is_midnight() else "DUSK SHIFT CLEAR"
+
+
+## The backdrop grade's sky-top colour (the smoke gate reads it
+## to prove the pass's palette grade is the one applied).
+func grade_sky_top() -> Color:
+	return _backdrops[0].sky_top if not _backdrops.is_empty() else Color.BLACK
+
+
 func start_duel() -> void:
 	if duel_started:
 		return
 	duel_started = true
 	_set_gates(true)
 	boss = FramingAgent.new()
+	if is_midnight():
+		boss.hp_override = MIDNIGHT_BOSS_HP
 	boss.position = Vector2(BOSS_X_PX, GROUND_TOP_PX - FramingAgent.BODY_H * 0.5)
 	boss.arena_min_x = ARENA_LEFT_PX + 40.0
 	boss.arena_max_x = ARENA_RIGHT_PX - 40.0
@@ -109,10 +175,10 @@ func start_duel() -> void:
 ## Plays a hit-stop: time_scale dips for real_s of real time.
 ## Overlapping stops are generation-tokened; only the latest
 ## restores the scale.
-func hit_stop(scale: float, real_s: float) -> void:
+func hit_stop(scale_factor: float, real_s: float) -> void:
 	_hitstop_gen += 1
 	var gen: int = _hitstop_gen
-	Engine.time_scale = scale
+	Engine.time_scale = scale_factor
 	await get_tree().create_timer(real_s, true, false, true).timeout
 	if gen == _hitstop_gen and is_inside_tree():
 		Engine.time_scale = 1.0
@@ -167,7 +233,7 @@ func _on_boss_died(_enemy: ScrollerEnemy) -> void:
 	cleared = true
 	_set_gates(false)
 	hud.hide_boss()
-	hud.show_clear(elapsed_s)
+	hud.show_clear(elapsed_s, clear_title())
 
 
 func _on_cache_revealed(_cache: DeseoCache) -> void:
@@ -193,20 +259,27 @@ func _build_backdrop() -> void:
 	var kinds: Array = [[0, 1.0], [1, 0.3], [2, 0.55]]
 	for entry: Array in kinds:
 		var layer: ScrollerBackdrop = ScrollerBackdrop.new()
-		layer.setup(int(entry[0]), float(entry[1]))
+		layer.setup(int(entry[0]), float(entry[1]), pass_id)
 		add_child(layer)
 		_backdrops.append(layer)
 
 
 func _build_world() -> void:
-	_static_box(0.0, GROUND_TOP_PX, LEVEL_WIDTH_PX, GROUND_H_PX, GROUND_COLOR, GROUND_EDGE_COLOR)
-	for spec: Array in PLATFORMS:
-		_static_box(float(spec[0]), float(spec[1]), float(spec[2]), 18.0, PLATFORM_COLOR, PLATFORM_EDGE_COLOR)
-	_static_box(1450.0, GROUND_TOP_PX - 44.0, 44.0, 44.0, CRATE_COLOR, PLATFORM_EDGE_COLOR)
-	_static_box(2560.0, GROUND_TOP_PX - 44.0, 44.0, 44.0, CRATE_COLOR, PLATFORM_EDGE_COLOR)
-	_static_box(3980.0, GROUND_TOP_PX - 44.0, 44.0, 44.0, CRATE_COLOR, PLATFORM_EDGE_COLOR)
-	# The cache's cover crate, up on the second rooftop.
-	_static_box(3540.0, 340.0 - 44.0, 44.0, 44.0, CRATE_COLOR, PLATFORM_EDGE_COLOR)
+	var ground_c: Color = NIGHT_GROUND_COLOR if is_midnight() else GROUND_COLOR
+	var ground_e: Color = NIGHT_GROUND_EDGE_COLOR if is_midnight() else GROUND_EDGE_COLOR
+	var plat_c: Color = NIGHT_PLATFORM_COLOR if is_midnight() else PLATFORM_COLOR
+	var plat_e: Color = NIGHT_PLATFORM_EDGE_COLOR if is_midnight() else PLATFORM_EDGE_COLOR
+	var crate_c: Color = NIGHT_CRATE_COLOR if is_midnight() else CRATE_COLOR
+	_static_box(0.0, GROUND_TOP_PX, LEVEL_WIDTH_PX, GROUND_H_PX, ground_c, ground_e)
+	var platforms: Array = PLATFORMS_MIDNIGHT if is_midnight() else PLATFORMS
+	for spec: Array in platforms:
+		_static_box(float(spec[0]), float(spec[1]), float(spec[2]), 18.0, plat_c, plat_e)
+	var crates: Array = CRATES_MIDNIGHT if is_midnight() else CRATES_DUSK
+	for spec: Array in crates:
+		_static_box(float(spec[0]), float(spec[1]) - 44.0, 44.0, 44.0, crate_c, plat_e)
+	# The cache's cover crate, up on the pass's cache rooftop.
+	var cover: Vector2 = CACHE_COVER_MIDNIGHT if is_midnight() else CACHE_COVER_DUSK
+	_static_box(cover.x, cover.y, 44.0, 44.0, crate_c, plat_e)
 
 
 ## One static box: a StaticBody2D with a filled polygon and a lit
@@ -262,8 +335,8 @@ func _build_gates() -> void:
 
 
 func _build_cache() -> void:
-	var cache: DeseoCache = DeseoCache.new()
-	cache.position = Vector2(3620.0, 324.0)
+	cache = DeseoCache.new()
+	cache.position = CACHE_POS_MIDNIGHT if is_midnight() else CACHE_POS_DUSK
 	add_child(cache)
 	cache.revealed.connect(_on_cache_revealed)
 
@@ -275,12 +348,12 @@ func _spawn_player() -> void:
 
 
 func _spawn_street() -> void:
-	_spawn_rifleman(1050.0, GROUND_TOP_PX)
-	_spawn_rusher(1450.0, GROUND_TOP_PX)
-	_spawn_rifleman(1750.0, 450.0)
-	_spawn_rusher(2300.0, GROUND_TOP_PX)
-	_spawn_rifleman(2900.0, GROUND_TOP_PX)
-	_spawn_rusher(3400.0, GROUND_TOP_PX)
+	var street: Array = STREET_MIDNIGHT if is_midnight() else STREET_DUSK
+	for spec: Array in street:
+		if int(spec[0]) == 0:
+			_spawn_rifleman(float(spec[1]), float(spec[2]))
+		else:
+			_spawn_rusher(float(spec[1]), float(spec[2]))
 
 
 func _spawn_rifleman(x: float, surface_top: float) -> void:
