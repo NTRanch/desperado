@@ -577,6 +577,132 @@
    "run": "desperado-build-20261103",
    "sha256": "a3cb8e30d33a5aa59cbdd7774f4862aa367c493d42a45c2d84540e63e95ea558",
    "record_hash": "3155ba1a9605e339953074df0e1471e27ddfe9e3ec11a95b6e9d4dbd1bf8cddf"
+  },
+  {
+   "asset": "assets/sprites/hero/hero_sheet.png",
+   "kind": "sprite-sheet",
+   "status": "candidate",
+   "made_by": {
+    "name": "deterministic pixel rig",
+    "category": "Image",
+    "model": "tools/art/rig_hero.py (desp-sprites@1) + rig2ase@1 (Aseprite 1.3.18.6)",
+    "weights": "n/a",
+    "weights_sha256": "n/a"
+   },
+   "seed": null,
+   "prompt": "49-frame part-rig render of the Adler heir (idle, run, aim_up, crouch, jump, shoot, shoot_up, dodge, shift, hurt, death). identity authority assets/portraits/heir.png; pose and palette masters generated SFW via the estate asset factory (Ione, WAI-Illustrious SDXL v170): sfw-91941dbd3f9a stand seed 417001, sfw-06236cb7974b stand seed 417002, sfw-155d58254ced run seed 417003, sfw-496c59d0f269 crouch seed 417004; prompts in the factory record for run desperado-art-stage1-20261109",
+   "recipe": "64x64 canvas, fixed 29-colour hero palette, 1px outline pass, no antialiasing; Aseprite tag/duration assembly, horizontal sheet export",
+   "run": "desperado-art-stage1-20261109",
+   "sha256": "d308cb84e1c3e9ab805bc1f07a7923e3dda78dd472a369d7cef72290d67004d7",
+   "record_hash": "03020f99f99bcc8c3c9680df24c06864c84b38849a2a0b339c7702476966cf47"
+  },
+  {
+   "asset": "assets/sprites/hero/hero.aseprite",
+   "kind": "sprite-source",
+   "status": "candidate",
+   "made_by": {
+    "name": "deterministic pixel rig",
+    "category": "Image",
+    "model": "tools/art/rig_hero.py (desp-sprites@1) + rig2ase@1 (Aseprite 1.3.18.6)",
+    "weights": "n/a",
+    "weights_sha256": "n/a"
+   },
+   "seed": null,
+   "prompt": "tagged frame source of hero_sheet.png (11 tags, per-frame durations from the rig's ANIM table)",
+   "recipe": "built by rig2ase@1 under isolated HOME/XDG, batch Lua, OK sentinel checked",
+   "run": "desperado-art-stage1-20261109",
+   "sha256": "8fb3cd78166ba84da68be654b7426370eab7232ccf873cfca28e754132e3456d",
+   "record_hash": "9a556e505363ce027a32c95e948f0e9797c11a756bbc7815ede08a6da8dd97f6"
+  },
+  {
+   "asset": "assets/sprites/hero/gun_vengeance.png",
+   "kind": "sprite",
+   "status": "candidate",
+   "made_by": {
+    "name": "deterministic pixel rig",
+    "category": "Image",
+    "model": "tools/art/rig_hero.py (desp-sprites@1) + rig2ase@1 (Aseprite 1.3.18.6)",
+    "weights": "n/a",
+    "weights_sha256": "n/a"
+   },
+   "seed": null,
+   "prompt": "Desperado barrel sprite, Vengeance form (twin barrels); tip colour is La Forma's form colour",
+   "recipe": "rig-drawn in the hero palette, grip at canvas (4,10)",
+   "run": "desperado-art-stage1-20261109",
+   "sha256": "4cf1b3aab9092892367b6cc9051b7ab65ff2934ab0bb159351f8033f5319d27f",
+   "record_hash": "03a6bc189998777a0f9752e81ef972a7f6a714a5886497d8e41ae718d5f4c30e"
+  },
+  {
+   "asset": "assets/sprites/hero/gun_truth.png",
+   "kind": "sprite",
+   "status": "candidate",
+   "made_by": {
+    "name": "deterministic pixel rig",
+    "category": "Image",
+    "model": "tools/art/rig_hero.py (desp-sprites@1) + rig2ase@1 (Aseprite 1.3.18.6)",
+    "weights": "n/a",
+    "weights_sha256": "n/a"
+   },
+   "seed": null,
+   "prompt": "Desperado barrel sprite, Truth form (long rifle); tip colour is La Forma's form colour",
+   "recipe": "rig-drawn in the hero palette, grip at canvas (4,10)",
+   "run": "desperado-art-stage1-20261109",
+   "sha256": "36c5314b9732b158d9c5330106527396b178298764eafd4591480679155fc75a",
+   "record_hash": "b615dcd81d2facf5adfa70d73cfb464169e9d9d446d2ae557f1a97384d669017"
+  },
+  {
+   "asset": "assets/sprites/hero/gun_freedom.png",
+   "kind": "sprite",
+   "status": "candidate",
+   "made_by": {
+    "name": "deterministic pixel rig",
+    "category": "Image",
+    "model": "tools/art/rig_hero.py (desp-sprites@1) + rig2ase@1 (Aseprite 1.3.18.6)",
+    "weights": "n/a",
+    "weights_sha256": "n/a"
+   },
+   "seed": null,
+   "prompt": "Desperado barrel sprite, Freedom form (flared scatter muzzle); tip colour is La Forma's form colour",
+   "recipe": "rig-drawn in the hero palette, grip at canvas (4,10)",
+   "run": "desperado-art-stage1-20261109",
+   "sha256": "50be59b0281ea8eccc1eb3940c7631fffa48adfc8726101a9d3af036cca7bae8",
+   "record_hash": "dcec75bea81216893564a14af9fe70c11ff7108ba0898b4bbb05c20c2b464f34"
+  },
+  {
+   "asset": "assets/sprites/hero/muzzle.png",
+   "kind": "sprite",
+   "status": "candidate",
+   "made_by": {
+    "name": "deterministic pixel rig",
+    "category": "Image",
+    "model": "tools/art/rig_hero.py (desp-sprites@1) + rig2ase@1 (Aseprite 1.3.18.6)",
+    "weights": "n/a",
+    "weights_sha256": "n/a"
+   },
+   "seed": null,
+   "prompt": "muzzle flash star, tinted per form at runtime",
+   "recipe": "rig-drawn, FLASH/FLASH_CORE palette entries",
+   "run": "desperado-art-stage1-20261109",
+   "sha256": "6fa576299adefe7fe0ec714521a7762391646db9b748c87f845e55b774acb9ff",
+   "record_hash": "199870cdb16481aab7797008a1918e1051943586ad818b55914b7dd124db5295"
+  },
+  {
+   "asset": "assets/sprites/hero/hero_palette.gpl",
+   "kind": "palette",
+   "status": "candidate",
+   "made_by": {
+    "name": "deterministic pixel rig",
+    "category": "Image",
+    "model": "tools/art/rig_hero.py (desp-sprites@1) + rig2ase@1 (Aseprite 1.3.18.6)",
+    "weights": "n/a",
+    "weights_sha256": "n/a"
+   },
+   "seed": null,
+   "prompt": "the hero palette of docs/art/STYLE.md, exported from hero.aseprite",
+   "recipe": "Lua Palette:saveAs in the rig2ase@1 batch run",
+   "run": "desperado-art-stage1-20261109",
+   "sha256": "4b5a44fa1a3fb4fa44ce4f3f9d49f9e9805db0e1599a0b2a0e736b56f69e3615",
+   "record_hash": "0c32e19f892b379220214dda899a19d1efb0ec5cf35095af591facbd17210341"
   }
  ]
 }
