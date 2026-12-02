@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/hero-desperado-plates.png" alt="Desperado — San Aurelia at dawn, dusk, and midnight" width="100%">
+</p>
+
 # Desperado
 
 A space-western arena-duel game for **GitHub Game Off 2026**.
@@ -12,7 +16,10 @@ dusk and dawn against the Morrow Combine, the arms conglomerate
 that profits from perpetual war and killed to own the family's
 technique.
 
-## The game (jam cut)
+<div align="center">
+
+<details>
+<summary><strong>The game (jam cut)</strong></summary>
 
 - **One place:** San Aurelia — a single town block (plaza, family
   workshop, water-tower sightline) visited three times across one
@@ -29,7 +36,10 @@ technique.
 - **Shape:** 25–35 minutes for a first clear. Stylised 2D/2.5D
   presentation, sunset-to-dawn palette passes.
 
-## Status
+</details>
+
+<details>
+<summary><strong>Status</strong></summary>
 
 Pre-theme. The Game Off 2026 theme lands 2026-11-01 13:37 PST and
 becomes the plaza's rule; submissions close 2026-12-01 13:37 PST.
@@ -41,7 +51,14 @@ is part of the deliverable. AI tools are used in development with
 human direction; the jam's AI-use disclosure will be answered
 honestly at submission.
 
-## Licence
+</details>
+
+<details>
+<summary><strong>Licence</strong></summary>
 
 See `LICENSE.md`. Source is public for the jam's public-source
 requirement; all rights reserved.
+
+</details>
+
+</div>
