@@ -8,10 +8,15 @@ the jam build.
 
 ## Fiction
 
-- Protagonist: the Adler heir, framed at 19 for the mass murder
+- Protagonist: the Adler heir, framed ~~at 19~~ for the mass murder
   of his family by an agent of the Morrow Combine, a corporate
   arms conglomerate that arms all sides for profit and wanted to
   eliminate independent gunsmiths who would not fall in line.
+  *Correction (2026-12-03, adaptation tranche T1): "at 19" is
+  struck — the shipped dialogue (scripts/content.gd) fixes the
+  framing at age nine, ten years before the game's present;
+  the reconciled cast record is T1-RECORD.md in the adaptation
+  design workdir. The heir's pinned present-day age is 19.*
 - The family's art: hybrid magic gunsmithing that creates
   **Deseos** — guns aligned to their smith's deepest desire,
   powered by strength of will.
