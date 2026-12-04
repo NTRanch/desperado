@@ -18,11 +18,11 @@ strongest bound the evidence supports — no number is invented.
 
 | Character (adaptation name) | Source name | Pinned present-day age | 18+ established | Scene eligibility |
 | --- | --- | --- | --- | --- |
-| The Heir (protagonist, F4 fixed) | The Heir | **19** (numeric, reconciled) | Yes — under both readings of the record (19 / 29) | Eligible (protagonist) |
+| The Heir (protagonist, F4 fixed; **female** — correction of record 2026-12-04, below) | The Heir | **19** (numeric, reconciled) | Yes — under both readings of the record (19 / 29) | Eligible (protagonist) |
 | Juno Calloway | Pella Quinn | Adult; no numeric age stated in any source | Yes | **Eligible — first-build arc (F3)** |
 | Vex Marlow | Vex Marlow | Adult; no numeric age stated | Yes | Eligible; arc is a named follow-on, not first build |
 | Captain Rook | Captain Rook | Adult; no numeric age stated | Yes | Eligible; arc is a named follow-on, not first build |
-| Agent Renata Crowe | Agent Sable | Adult; no numeric age stated | Yes | **EXCLUDED** — flagged for later (F3); any inclusion needs its own writing ruling under §5 of the governing design |
+| Agent Renata Crowe | Agent Sable | Adult; no numeric age stated | Yes | ~~**EXCLUDED** — flagged for later (F3); any inclusion needs its own writing ruling under §5 of the governing design~~ **ADMITTED 2026-12-04** — Owner writing ruling 2026-12-04 ("write her arc please and admit her to nsfw scenes") admits her to NSFW scenes; arc of record: `CROWE-ARC.md` (adaptation design workdir). §5's permanent exclusions stand unchanged |
 | Mother Adler | Mother Adler | Not pinned | n/a | **EXCLUDED permanently** (governing design §5) |
 
 ## The Heir's age — reconciliation of record
@@ -36,13 +36,66 @@ ten-year interval is fixed by four agreeing sources (dialogue
 years = present-day **19**. The "at 19" line is struck through
 in `DESIGN.md` with a dated correction (estate rule 13).
 
+## The Heir's sex — correction of record (2026-12-04)
+
+**The protagonist is female.** Owner ruling, 2026-12-04:
+"lets make the protagonist female please." The heroine the
+four duelists' F5 registers target (next section) is the
+protagonist herself — not a new character and not a
+separate frame. Any earlier wording in the estate record
+reading the heir as male is **superseded** by this ruling;
+the dialogue quotations in the age reconciliation above
+stand unaltered (they are the evidence for the age pin,
+not a sex pin), and the age pin itself (**19**) is
+unchanged. The casting question and its closure are
+recorded in full at `F5-PROPOSAL.md` §7 (adaptation design
+workdir).
+
+## F5 registers of record (Owner ruling, 2026-12-04)
+
+Each duelist's register — the method by which that duelist
+attempts to hack the heroine (the protagonist) to spread
+her corruption virus. Ruled by the Owner 2026-12-04;
+developed in `F5-PROPOSAL.md` Part II (adaptation design
+workdir), the developing document for every entry below.
+
+- **Juno Calloway — `pavlovian_obedience`.** Obedience
+  training with punishment/praise and intoxication,
+  following Pavlovian principles (reward/punishment
+  conditioning). Developed at `F5-PROPOSAL.md` §6.1.
+- **Vex Marlow — `addiction_rewiring`.** Addiction /
+  overstimulation — "rewiring" the heroine to be
+  hyper-arousable. Developed at `F5-PROPOSAL.md` §6.2.
+- **Captain Rook — `personality_takeover`.** Personality
+  takeover / brainwashing. Developed at `F5-PROPOSAL.md`
+  §6.3.
+- **Agent Renata Crowe — `bondage_seduction`.**
+  Bondage-based seduction / psychologically overpowering.
+  Developed at `F5-PROPOSAL.md` §6.4. ~~**Register of record
+  only: Crowe is scene-EXCLUDED in full (F3) — no scene
+  slot exists or is created for her by this entry, and any
+  inclusion still requires its own writing ruling under §5
+  of the governing design.**~~ **Superseded 2026-12-04:**
+  the writing ruling this entry waited for was given by
+  the Owner 2026-12-04; Crowe is **scene-eligible** and
+  her register is a scene register under her arc of record
+  (`CROWE-ARC.md`, adaptation design workdir). Slot data
+  itself is built by the downstream slot tranche against
+  that arc; §5's permanent exclusions stand unchanged.
+
 ## First-build scene roster (F3)
 
 **The Heir + Juno Calloway only.** No other character appears
 in first-build scene material. Marlow and Rook are
-age-eligible follow-ons; Crowe and Mother Adler are excluded
-as recorded above — Crowe has no scene content, and none may
-be built or stubbed for her under this record.
+age-eligible follow-ons; Mother Adler is excluded as
+recorded above. ~~Crowe has no scene content, and none may
+be built or stubbed for her under this record.~~
+**Corrected 2026-12-04:** Crowe is admitted to NSFW scenes
+by the Owner writing ruling of 2026-12-04 (arc of record:
+`CROWE-ARC.md`). Her admission does not change the
+first-build roster — her arc is the final arc, sequenced
+after Juno's; her scene content is built by the downstream
+tranches against that arc, not in the first build.
 
 ## Exclusions frozen (governing design §5)
 
@@ -54,11 +107,14 @@ be built or stubbed for her under this record.
 - **Mother Adler is not a scene character.** She exists only
   in those memories and is deceased; she is excluded by role,
   not by age.
-- **Agent Renata Crowe** — excluded until and unless a
+- **Agent Renata Crowe** — ~~excluded until and unless a
   separate writing ruling under §5 of the governing design
-  admits her. Her crimes in the fiction (framing, murder,
-  coercion by the Combine) are villainy, never scene
-  material; non-consent is never erotic content in this
+  admits her.~~ **That ruling was given 2026-12-04: she is
+  admitted to NSFW scenes; arc of record: `CROWE-ARC.md`
+  (adaptation design workdir).** What stands unchanged:
+  her crimes in the fiction (framing, murder, coercion by
+  the Combine) are villainy, never themselves erotic scene
+  content; non-consent is never erotic content in this
   edition.
 - **No unpinned character is scene-eligible.** Any character
   added by a later tranche must be pinned in an addendum to
