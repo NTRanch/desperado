@@ -20,6 +20,7 @@ var _boss_phases_seen: int = 0
 
 func _ready() -> void:
 	await get_tree().process_frame
+	_seed_attestation()
 	var packed: PackedScene = load(MAIN_SCENE)
 	_game = packed.instantiate()
 	add_child(_game)
@@ -49,6 +50,25 @@ func _ready() -> void:
 	_check(FileAccess.file_exists("user://desperado_save.json"), "NG+ unlock saved")
 	print("SELFTEST RESULT: %d checks, %d failures" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
+
+
+## Edition T2: the 18+ age gate fronts the title on a first
+## run. This playthrough models a returning, attested player:
+## seed the attestation into the save record (merged, never
+## clobbering an existing record) before the game boots. The
+## gate itself is exercised by tests/edition_selftest.gd.
+func _seed_attestation() -> void:
+	var record: Dictionary = {}
+	if FileAccess.file_exists("user://desperado_save.json"):
+		var read: FileAccess = FileAccess.open("user://desperado_save.json", FileAccess.READ)
+		if read != null:
+			var parsed: Variant = JSON.parse_string(read.get_as_text())
+			if parsed is Dictionary:
+				record = parsed
+	record["age_attested"] = true
+	var file: FileAccess = FileAccess.open("user://desperado_save.json", FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(record))
 
 
 func _check(condition: bool, label: String) -> void:
@@ -136,6 +156,12 @@ func _witness_duel() -> void:
 	_check(_game.state == 3, "witness duel begins from testimony_2")
 	await _fight_current_duel()
 	await _run_dialogue()
+	# Edition T2: Juno's yield presents her scene slots (named
+	# empties). A player presses F through them; the driver
+	# drives the same _advance_scene path the F key drives.
+	while _game.state == _game.STATE_SCENE:
+		_game._advance_scene()
+		await _frames(1)
 
 
 func _fight_duel(stage_idx: int, label: String) -> void:

@@ -32,13 +32,22 @@ var _dialogue_text: Label
 var _portrait_rect: TextureRect
 var _title_panel: Panel
 var _title_sub: Label
+var _title_base: String = ""
 var _ending_panel: Panel
 var _ending_title: Label
 var _ending_text: Label
 var _choice_panel: Panel
 var _dead_panel: Panel
+var _age_gate_panel: Panel
+var _gallery_panel: Panel
+var _gallery_text: Label
+var _scene_panel: Panel
+var _scene_text: Label
 
 var dialogue_open: bool = false
+var age_gate_open: bool = false
+var gallery_open: bool = false
+var scene_open: bool = false
 
 
 func _ready() -> void:
@@ -48,6 +57,9 @@ func _ready() -> void:
 	_build_ending()
 	_build_choice()
 	_build_dead()
+	_build_age_gate()
+	_build_gallery()
+	_build_scene()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -208,13 +220,18 @@ func _build_title() -> void:
 	_title_sub.size = Vector2(520, 240)
 	_title_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_panel.add_child(_title_sub)
+	_title_base = _title_sub.text
 	add_child(_title_panel)
 
 
+## Composed from the stored base text on every show, so repeated
+## shows never stack the unlock lines (the jam build's replace
+## appended them again on each return to title).
 func show_title(high_noon_unlocked: bool) -> void:
 	_title_panel.visible = true
+	_title_sub.text = _title_base
 	if high_noon_unlocked:
-		_title_sub.text = _title_sub.text.replace("Press F — begin the night", "Press F — begin the night\nPress R — High Noon (New Game+)")
+		_title_sub.text += "\nPress R — High Noon (New Game+)\nPress G — High Noon gallery"
 
 
 func hide_title() -> void:
@@ -294,6 +311,104 @@ func show_dead() -> void:
 
 func hide_dead() -> void:
 	_dead_panel.visible = false
+
+
+## -- edition front end (T2 scaffolding) --------------------------------------
+# Display only, like the rest of this HUD: game.gd owns the state
+# machine and polls the keys; these panels never touch game state.
+
+func _build_age_gate() -> void:
+	_age_gate_panel = _panel(Vector2(226, 124), Vector2(700, 400))
+	var head: Label = _label("DESPERADO — NSFW EDITION", 30)
+	head.position = Vector2(30, 26)
+	head.size = Vector2(640, 44)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_theme_color_override("font_color", ACCENT)
+	_age_gate_panel.add_child(head)
+	var body: Label = _label("This edition contains explicit adult content:\nsexual content, violence, and strong language.\nIt is intended for adults only.\n\nYou must be 18 years of age or older to play.\n\nPress F — I am 18 or older, enter\nPress Esc — exit", 19)
+	body.position = Vector2(50, 96)
+	body.size = Vector2(600, 260)
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_age_gate_panel.add_child(body)
+	_age_gate_panel.visible = false
+	add_child(_age_gate_panel)
+
+
+func show_age_gate() -> void:
+	age_gate_open = true
+	_age_gate_panel.visible = true
+
+
+func hide_age_gate() -> void:
+	age_gate_open = false
+	_age_gate_panel.visible = false
+
+
+func _build_gallery() -> void:
+	_gallery_panel = _panel(Vector2(226, 84), Vector2(700, 470))
+	var head: Label = _label("HIGH NOON — GALLERY", 26)
+	head.position = Vector2(30, 20)
+	head.size = Vector2(640, 38)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_theme_color_override("font_color", ACCENT)
+	_gallery_panel.add_child(head)
+	_gallery_text = _label("", 18)
+	_gallery_text.position = Vector2(40, 74)
+	_gallery_text.size = Vector2(620, 330)
+	_gallery_panel.add_child(_gallery_text)
+	var foot: Label = _label("Press F — back to title", 17)
+	foot.position = Vector2(30, 420)
+	foot.size = Vector2(640, 26)
+	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_gallery_panel.add_child(foot)
+	_gallery_panel.visible = false
+	add_child(_gallery_panel)
+
+
+func show_gallery(lines: Array) -> void:
+	gallery_open = true
+	var body: String = ""
+	for line: String in lines:
+		body += line + "\n"
+	_gallery_text.text = body
+	_gallery_panel.visible = true
+
+
+func hide_gallery() -> void:
+	gallery_open = false
+	_gallery_panel.visible = false
+
+
+## The scene-presentation layer's T2 shape: a CG-stage panel that
+## names the slot it is presenting. Slots carry no CG and no
+## dialogue in this tranche, so the panel says exactly that —
+## scaffolding chrome, not scene content.
+func _build_scene() -> void:
+	_scene_panel = _panel(Vector2(76, 54), Vector2(1000, 400))
+	_scene_text = _label("", 20)
+	_scene_text.position = Vector2(40, 130)
+	_scene_text.size = Vector2(920, 160)
+	_scene_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_scene_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_scene_panel.add_child(_scene_text)
+	var foot: Label = _label("Press F — continue", 17)
+	foot.position = Vector2(30, 350)
+	foot.size = Vector2(940, 26)
+	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_scene_panel.add_child(foot)
+	_scene_panel.visible = false
+	add_child(_scene_panel)
+
+
+func show_scene_placeholder(slot_id: String) -> void:
+	scene_open = true
+	_scene_text.text = "[ scene slot: %s ]\n\nScene content is not authored yet.\nThis panel is the edition's presentation scaffolding (tranche T2)." % slot_id
+	_scene_panel.visible = true
+
+
+func hide_scene() -> void:
+	scene_open = false
+	_scene_panel.visible = false
 
 
 ## -- helpers ------------------------------------------------------------------

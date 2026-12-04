@@ -14,6 +14,9 @@ const STATE_DUEL: int = 3
 const STATE_CHOICE: int = 4
 const STATE_ENDING: int = 5
 const STATE_DEAD: int = 6
+const STATE_AGE_GATE: int = 7
+const STATE_SCENE: int = 8
+const STATE_GALLERY: int = 9
 
 const ARENA: Rect2 = Rect2(240, 312, 760, 296)
 const GAP_ZONE: Rect2 = Rect2(998, 556, 48, 68)
@@ -51,6 +54,17 @@ var _flashbacks_seen: Array[bool] = [false, false, false]
 var _testimony_seen: Array[bool] = [false, false]
 var _ending_id: String = ""
 var _projectile_count: int = 0
+
+# Edition state (T2 scaffolding): duel outcomes are the F2
+# carrier; scene slots and the gallery read them via
+# EditionContent. All content-free in this tranche.
+var duel_outcomes: Dictionary = {}
+var last_gallery_entries: Array = []
+var _scenes_seen: Array[String] = []
+var _caches_found_ids: Array[String] = []
+var _age_attested: bool = false
+var _current_scene_slot: String = ""
+var _gallery_key_down: bool = false
 
 
 func _ready() -> void:
@@ -92,18 +106,40 @@ func _ready() -> void:
 	_hud.set_beats(_player.beats)
 	_hud.set_form(_player.form, 0)
 	_hud.set_caches(0)
-	_hud.show_title(_load_unlock())
+	_age_attested = bool(_load_save().get("age_attested", false))
+	if _age_attested:
+		_hud.show_title(_load_unlock())
+	else:
+		state = STATE_AGE_GATE
+		_hud.hide_title()
+		_hud.show_age_gate()
 
 
 func _process(delta: float) -> void:
 	if _timer_running:
 		_timer_s += delta
 		_hud.set_timer(_timer_s)
-	if state == STATE_TITLE:
+	var g_down: bool = Input.is_physical_key_pressed(KEY_G)
+	var g_edge: bool = g_down and not _gallery_key_down
+	_gallery_key_down = g_down
+	if state == STATE_AGE_GATE:
+		if Input.is_action_just_pressed("interact"):
+			confirm_age_gate()
+		elif Input.is_action_just_pressed("pause"):
+			decline_age_gate()
+	elif state == STATE_TITLE:
 		if Input.is_action_just_pressed("interact"):
 			_on_start_requested(false)
 		elif Input.is_action_just_pressed("confirm") and _load_unlock():
 			_on_start_requested(true)
+		elif g_edge and _load_unlock():
+			open_gallery()
+	elif state == STATE_GALLERY:
+		if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("pause"):
+			close_gallery()
+	elif state == STATE_SCENE:
+		if Input.is_action_just_pressed("interact"):
+			_advance_scene()
 	elif state == STATE_DEAD or state == STATE_ENDING:
 		if Input.is_action_just_pressed("confirm"):
 			_on_restart_requested()
@@ -137,6 +173,9 @@ func start_run(hn: bool) -> void:
 	_timer_s = 0.0
 	_timer_running = true
 	_caches_found = 0
+	duel_outcomes = {}
+	_scenes_seen = []
+	_caches_found_ids = []
 	_hud.set_caches(0)
 	_player.heal_full()
 	_player.position = Vector2(180, 470)
@@ -229,6 +268,8 @@ func _on_dialogue_finished() -> void:
 		_:
 			state = STATE_EXPLORE
 			_player.input_enabled = true
+	if state == STATE_EXPLORE:
+		_check_scene_slots()
 
 
 # -- exploration ------------------------------------------------------------------
@@ -261,6 +302,7 @@ func _do_interact() -> void:
 	if cache_id != "" and _player.form == Content.FORM_TRUTH:
 		if _town.collect_cache(cache_id):
 			_caches_found += 1
+			_caches_found_ids.append(cache_id)
 			_hud.set_caches(_caches_found)
 			play_sfx("cache_chime")
 			_play_dialogue("cache_found", "explore")
@@ -360,9 +402,9 @@ func _begin_duel(idx: int) -> void:
 		def["hp"] = int(round(float(def["hp"]) * 1.35))
 		def["melee_damage"] = int(round(float(def["melee_damage"]) * 1.3))
 		def["ranged_damage"] = int(round(float(def["ranged_damage"]) * 1.3))
-	if not duelist.defeated.is_connected(_on_duel_won):
-		duelist.defeated.connect(_on_duel_won)
-		duelist.surrendered.connect(_on_duel_won)
+	if not duelist.defeated.is_connected(_on_duel_defeated):
+		duelist.defeated.connect(_on_duel_defeated)
+		duelist.surrendered.connect(_on_duel_surrendered)
 		duelist.attack_whiffed.connect(_on_attack_whiffed)
 	duelist.arm(def, String(Content.DUELS[idx]["id"]), _player)
 	_player.global_position = _player.global_position.clamp(ARENA.position, ARENA.end)
@@ -373,6 +415,27 @@ func _begin_duel(idx: int) -> void:
 	_hud.set_boss_phase(0, 3 if def.has("phases") else 0)
 	_audio.play_music("boss_theme" if idx == 3 else "duel_theme")
 	play_sfx("duel_start")
+
+
+## The F2 carrier: every duel resolution is recorded by outcome
+## before the shared resolution path runs. "defeated" is the
+## duelist's kill signal; "yielded" is its surrender signal —
+## the vocabulary EditionContent's slot triggers key on, and the
+## relationship state the edition's scenes are a function of.
+func _on_duel_defeated(duelist: Duelist) -> void:
+	_record_duel_outcome(EditionContent.OUTCOME_DEFEATED)
+	_on_duel_won(duelist)
+
+
+func _on_duel_surrendered(duelist: Duelist) -> void:
+	_record_duel_outcome(EditionContent.OUTCOME_YIELDED)
+	_on_duel_won(duelist)
+
+
+func _record_duel_outcome(outcome: String) -> void:
+	if _current_duel_idx < 0:
+		return
+	duel_outcomes[String(Content.DUELS[_current_duel_idx]["id"])] = outcome
 
 
 func _on_duel_won(_duelist: Duelist) -> void:
@@ -455,6 +518,102 @@ func player_melee(centre: Vector2, range_px: float, damage: int, form: int) -> v
 		_current_duelist.take_hit(damage, form)
 
 
+# -- edition scenes (T2 scaffolding) ----------------------------------------------------
+
+## Offers the first available unpresented scene slot, if any.
+## Called whenever the game settles back into EXPLORE after a
+## dialogue: duel resolutions, testimony, and cache finds all
+## land there, and slot availability is a function of exactly
+## those carriers (F2). Slots are named empties in this tranche:
+## presenting one shows the scaffolding panel and records it as
+## seen; no scene content exists to play yet.
+func _check_scene_slots() -> void:
+	if _in_workshop or state != STATE_EXPLORE:
+		return
+	var offered: Array[String] = EditionContent.available_slots(_run_snapshot(), _scenes_seen)
+	if offered.is_empty():
+		return
+	_current_scene_slot = offered[0]
+	_scenes_seen.append(_current_scene_slot)
+	state = STATE_SCENE
+	_player.input_enabled = false
+	_hud.show_scene_placeholder(_current_scene_slot)
+
+
+## The scene panel's continue key (polled in _process) drives
+## this; the scripted gates drive it directly, as they do
+## _advance_dialogue.
+func _advance_scene() -> void:
+	if state != STATE_SCENE:
+		return
+	_hud.hide_scene()
+	_current_scene_slot = ""
+	state = STATE_EXPLORE
+	_player.input_enabled = true
+	_check_scene_slots()
+
+
+func _run_snapshot() -> Dictionary:
+	var testimony_count: int = 0
+	for seen: bool in _testimony_seen:
+		if seen:
+			testimony_count += 1
+	return {
+		"duel_outcomes": duel_outcomes,
+		"testimony_seen": testimony_count,
+		"caches_found_ids": _caches_found_ids,
+	}
+
+
+# -- edition front end ---------------------------------------------------------------------
+
+## The 18+ age gate (EDITION-DESIGN §4): fronts the title on a
+## first run; the attestation persists in the save record and
+## later boots go straight to title. Declining exits cleanly.
+func confirm_age_gate() -> void:
+	if state != STATE_AGE_GATE:
+		return
+	_age_attested = true
+	_save_attestation()
+	_hud.hide_age_gate()
+	state = STATE_TITLE
+	_hud.show_title(_load_unlock())
+
+
+func decline_age_gate() -> void:
+	print("AGE GATE: declined — exiting")
+	get_tree().quit(0)
+
+
+## The High Noon gallery (F6): locked until the NG+ unlock is
+## on record. Opening is refused — and changes nothing — while
+## locked; the scripted gates assert both halves.
+func open_gallery() -> bool:
+	if not _load_unlock():
+		return false
+	last_gallery_entries = EditionContent.gallery_entries(_load_save().get("scenes_seen", []))
+	var lines: Array[String] = []
+	for entry: Dictionary in last_gallery_entries:
+		var line: String = "%s  [%s]" % [
+			String(entry["slot_id"]),
+			"seen" if String(entry["state"]) == "seen" else "empty",
+		]
+		if not bool(entry["first_build"]):
+			line += "  (follow-on arc)"
+		lines.append(line)
+	_hud.show_gallery(lines)
+	state = STATE_GALLERY
+	return true
+
+
+func close_gallery() -> void:
+	if state != STATE_GALLERY:
+		return
+	_hud.hide_gallery()
+	state = STATE_TITLE
+	_hud.show_title(_load_unlock())
+
+
 # -- passes / endings -----------------------------------------------------------------
 
 func _advance_pass(idx: int) -> void:
@@ -529,15 +688,40 @@ func play_sfx(stem: String) -> void:
 
 # -- persistence ---------------------------------------------------------------------------
 
+## Persists the night's record: the jam unlock fields, plus the
+## edition fields (attestation, duel outcomes, scenes seen —
+## unioned across runs so the NG+ gallery remembers every run).
+## Loads before it writes: the jam version opened the file for
+## writing first, which truncated it before the load, so its
+## best-time merge never saw the existing record.
 func _save_unlock() -> void:
+	var record: Dictionary = _load_save()
+	record["high_noon_unlocked"] = true
+	var best: float = _timer_s
+	if record.has("best_time_s") and float(record["best_time_s"]) > 0.0:
+		best = minf(best, float(record["best_time_s"]))
+	record["best_time_s"] = best
+	record["age_attested"] = _age_attested or bool(record.get("age_attested", false))
+	record["duel_outcomes"] = duel_outcomes
+	var seen: Array = record.get("scenes_seen", [])
+	for slot_id: String in _scenes_seen:
+		if not seen.has(slot_id):
+			seen.append(slot_id)
+	record["scenes_seen"] = seen
+	_write_save(record)
+
+
+func _save_attestation() -> void:
+	var record: Dictionary = _load_save()
+	record["age_attested"] = true
+	_write_save(record)
+
+
+func _write_save(record: Dictionary) -> void:
 	var file: FileAccess = FileAccess.open("user://desperado_save.json", FileAccess.WRITE)
 	if file == null:
 		return
-	var best: float = _timer_s
-	var existing: Dictionary = _load_save()
-	if existing.has("best_time_s") and float(existing["best_time_s"]) > 0.0:
-		best = minf(best, float(existing["best_time_s"]))
-	file.store_string(JSON.stringify({"high_noon_unlocked": true, "best_time_s": best}))
+	file.store_string(JSON.stringify(record))
 
 
 func _load_save() -> Dictionary:
