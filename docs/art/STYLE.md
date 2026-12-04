@@ -51,7 +51,7 @@ Freedom #73E085 (La Forma's own colours, from
 `scripts/scroller/la_forma.gd`).
 
 Identity lock (from `assets/portraits/heir.png` and the
-Stage-1 masters): young man, long straight black hair past
+Stage-1 masters): young woman, long straight black hair past
 the shoulders with the cream rim streak, amber eyes, warm
 tan skin, rust-brown long coat with gold trim worn OPEN over
 a cream wrap tunic whose panel hangs below the belt, dark
