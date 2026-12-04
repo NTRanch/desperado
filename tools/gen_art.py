@@ -35,7 +35,7 @@ ASSETS = [
     },
     {
         "stem": "heir", "w": 832, "h": 1024, "seed": 20261111,
-        "pos": ("portrait bust of a young man gunfighter gunsmith, long "
+        "pos": ("portrait bust of a young woman gunfighter gunsmith, long "
                 "dark brown coat, tousled black hair, warm brown skin, "
                 "amber-brown eyes, determined expression, a shape-shifting "
                 "magic-tech pistol at his hip, desert dusk rim light, "
