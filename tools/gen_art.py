@@ -38,7 +38,7 @@ ASSETS = [
         "pos": ("portrait bust of a young woman gunfighter gunsmith, long "
                 "dark brown coat, tousled black hair, warm brown skin, "
                 "amber-brown eyes, determined expression, a shape-shifting "
-                "magic-tech pistol at his hip, desert dusk rim light, "
+                "magic-tech pistol at her hip, desert dusk rim light, "
                 "stylized painterly game portrait, plain dark background"),
     },
     {
