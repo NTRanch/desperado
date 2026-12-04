@@ -32,7 +32,7 @@
     "weights_sha256": "536863e9f0c13b0ce834e2f8a19ada425ee4f722c0ad3d0051ec7e6adaa8156c"
    },
    "seed": 20261111,
-   "prompt": "portrait bust of a young man gunfighter gunsmith, long dark brown coat, tousled black hair, warm brown skin, amber-brown eyes, determined expression, a shape-shifting magic-tech pistol at his hip, desert dusk rim light, stylized painterly game portrait, plain dark background",
+   "prompt": "portrait bust of a young woman gunfighter gunsmith, long dark brown coat, tousled black hair, warm brown skin, amber-brown eyes, determined expression, a shape-shifting magic-tech pistol at his hip, desert dusk rim light, stylized painterly game portrait, plain dark background",
    "recipe": "euler_ancestral/normal, 30 steps, CFG 6.0",
    "run": "desperado-build-20261103",
    "sha256": "d1629e5a92d4f41169c5c97d39d83233f842926c48739b6461c70961ec16532a",
